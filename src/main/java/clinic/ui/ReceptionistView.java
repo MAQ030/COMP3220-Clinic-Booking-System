@@ -64,8 +64,8 @@ public class ReceptionistView {
                 nameField.clear();
                 phoneField.clear();
 
-            } catch (IllegalArgumentException e) {
-                patientDisplay.setText(e.getMessage());
+            } catch (RuntimeException e) {
+                patientDisplay.setText("Could not register patient: " + e.getMessage());
             }
         });
 
@@ -98,8 +98,8 @@ public class ReceptionistView {
                 doctorNameField.clear();
                 specialtyField.clear();
 
-            } catch (IllegalArgumentException e) {
-                doctorDisplay.setText(e.getMessage());
+            } catch (RuntimeException e) {
+                doctorDisplay.setText("Could not register doctor: " + e.getMessage());
             }
         });
 
@@ -182,6 +182,21 @@ public class ReceptionistView {
             }
         });
 
+        TextField appointmentIdField = new TextField();
+        Button cancelAppointmentButton = new Button("Cancel Appointment");
+        Label appointmentDisplay = new Label();
+
+        cancelAppointmentButton.setOnAction(event -> {
+            try{
+                int appointmentId = Integer.parseInt(appointmentIdField.getText());
+                appointmentService.cancelAppointment(appointmentId);
+                appointmentDisplay.setText("Appointment cancelled successfully.");
+                appointmentIdField.clear();
+            } catch (RuntimeException e) {
+                appointmentDisplay.setText("Could not cancel appointment: " + e.getMessage());
+            }
+        });
+
         VBox layout = new VBox(
                 10,
                 new Label("Patient Registration"),
@@ -212,7 +227,12 @@ public class ReceptionistView {
                 new Label("Slot ID"),
                 slotIdField,
                 removeSlotButton,
-                slotDisplay
+                slotDisplay, 
+                new Label("Appointment Management"), 
+                new Label("Appointment ID"), 
+                appointmentIdField, 
+                cancelAppointmentButton,
+                appointmentDisplay
         );
 
         ScrollPane scrollPane = new ScrollPane(layout);
