@@ -56,7 +56,7 @@ public class SQLiteAppointmentRepository implements AppointmentRepository{ // th
     @Override  // override findById method to retrieve appointment using its unique ID 
     public Appointment findById(int appointmentId) {
         // join appointment, patient, timeslot, and doctor tables 
-        String sql = "SELECT Appointment.appointmentId, Appointment.date, Appointment.status, Patient.patientId, Patient.name AS patientName, Patient.Phone, TimeSlot.slotId, TimeSlot.dayOfWeek, TimeSlot.startTime, DOCTOR.doctorId, Doctor.name AS doctorName, Doctor.specialty FROM Appointment JOIN Patient ON Appointment.patientId = Patient.patientId JOIN TimeSlot ON Appointment.slotId = TimeSlot.slotId JOIN Doctor ON TimeSlot.doctorId = Doctor.doctorId WHERE Appointment.appointmentId = ?";
+        String sql = "SELECT Appointment.appointmentId, Appointment.date, Appointment.status, Patient.patientId, Patient.name AS patientName, Patient.Phone, TimeSlot.slotId, TimeSlot.dayOfWeek, TimeSlot.startTime, TimeSlot.active, Doctor.doctorId, Doctor.name AS doctorName, Doctor.specialty FROM Appointment JOIN Patient ON Appointment.patientId = Patient.patientId JOIN TimeSlot ON Appointment.slotId = TimeSlot.slotId JOIN Doctor ON TimeSlot.doctorId = Doctor.doctorId WHERE Appointment.appointmentId = ?";
 
         // establish connection with database, prepare select statement above 
         try (Connection connection = databaseManager.getConnection(); PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -76,7 +76,7 @@ public class SQLiteAppointmentRepository implements AppointmentRepository{ // th
 
     @Override  // override findByPatient method to retrieve all appts belonging to a patient 
     public List<Appointment> findByPatient(int patientId) {
-        String sql = "SELECT Appointment.appointmentId, Appointment.date, Appointment.status, Patient.patientId, Patient.name AS patientName, Patient.phone, TimeSlot.slotId, TimeSlot.dayOfWeek, TimeSlot.startTime, Doctor.doctorId, Doctor.name AS doctorName, Doctor.specialty FROM Appointment JOIN Patient ON Appointment.patientId = Patient.patientId JOIN TimeSlot ON Appointment.slotId = TimeSlot.slotId JOIN Doctor ON TimeSlot.doctorId = Doctor.doctorId WHERE Patient.patientId = ? ORDER BY Appointment.date, TimeSlot.startTime";
+        String sql = "SELECT Appointment.appointmentId, Appointment.date, Appointment.status, Patient.patientId, Patient.name AS patientName, Patient.phone, TimeSlot.slotId, TimeSlot.dayOfWeek, TimeSlot.startTime, TimeSlot.active, Doctor.doctorId, Doctor.name AS doctorName, Doctor.specialty FROM Appointment JOIN Patient ON Appointment.patientId = Patient.patientId JOIN TimeSlot ON Appointment.slotId = TimeSlot.slotId JOIN Doctor ON TimeSlot.doctorId = Doctor.doctorId WHERE Patient.patientId = ? ORDER BY Appointment.date, TimeSlot.startTime";
    
         List<Appointment> appointments = new ArrayList<>();
 
@@ -97,7 +97,7 @@ public class SQLiteAppointmentRepository implements AppointmentRepository{ // th
 
     @Override // override method to retrieve a doctor's appts within a date range 
     public List<Appointment> findByDoctor(int doctorId, LocalDate startDate, LocalDate endDate) {
-        String sql = "SELECT Appointment.appointmentId, Appointment.date, Appointment.status, Patient.patientId, Patient.name AS patientName, Patient.phone, TimeSlot.slotId, TimeSlot.dayOfWeek, TimeSlot.startTime, Doctor.doctorId, Doctor.name AS doctorName, Doctor.specialty FROM Appointment JOIN Patient ON Appointment.patientId = Patient.patientId JOIN TimeSlot ON Appointment.slotId = TimeSlot.slotId JOIN Doctor ON TimeSlot.doctorId = Doctor.doctorId WHERE Doctor.doctorId = ? AND Appointment.date BETWEEN ? AND ? ORDER BY Appointment.date, TimeSlot.startTime";
+        String sql = "SELECT Appointment.appointmentId, Appointment.date, Appointment.status, Patient.patientId, Patient.name AS patientName, Patient.phone, TimeSlot.slotId, TimeSlot.dayOfWeek, TimeSlot.startTime, TimeSlot.active, Doctor.doctorId, Doctor.name AS doctorName, Doctor.specialty FROM Appointment JOIN Patient ON Appointment.patientId = Patient.patientId JOIN TimeSlot ON Appointment.slotId = TimeSlot.slotId JOIN Doctor ON TimeSlot.doctorId = Doctor.doctorId WHERE Doctor.doctorId = ? AND Appointment.date BETWEEN ? AND ? ORDER BY Appointment.date, TimeSlot.startTime";
         
         List<Appointment> appointments = new ArrayList<>();
 
@@ -164,7 +164,7 @@ public class SQLiteAppointmentRepository implements AppointmentRepository{ // th
             Doctor doctor = new Doctor(result.getInt("doctorId"), result.getString("doctorName"), result.getString("specialty"));
 
             // reconstruct timeslot object using retrieved timeslot info 
-            TimeSlot timeSlot = new TimeSlot(result.getInt("slotId"), doctor, DayOfWeek.valueOf(result.getString("dayOfWeek")), LocalTime.parse(result.getString("startTime")));
+            TimeSlot timeSlot = new TimeSlot(result.getInt("slotId"), doctor, DayOfWeek.valueOf(result.getString("dayOfWeek")), LocalTime.parse(result.getString("startTime")), result.getBoolean("active"));
 
             // reconstruct + return the appointment object using all other objects 
             return new Appointment(result.getInt("appointmentId"), patient, timeSlot, LocalDate.parse(result.getString("date")), result.getString("status"));

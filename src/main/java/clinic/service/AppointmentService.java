@@ -105,6 +105,10 @@ public class AppointmentService {
             return false;
         }
 
+        if(!timeSlot.isActive()) { // added prevention of booking inactive time slots 
+            return false;
+        }
+
         if (timeSlot.getDayOfWeek() != date.getDayOfWeek()) { // ensure date matches doctor's weekly availability 
             return false;
         }

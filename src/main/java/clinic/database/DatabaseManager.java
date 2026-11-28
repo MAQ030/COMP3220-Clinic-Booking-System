@@ -6,6 +6,7 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.sql.ResultSet;
 
 public class DatabaseManager {
 
@@ -48,7 +49,7 @@ public class DatabaseManager {
         // time slot table 
         String createTimeSlotTable = """
             CREATE TABLE IF NOT EXISTS TimeSlot (slotId INTEGER PRIMARY KEY AUTOINCREMENT, doctorId INTEGER NOT NULL,
-            dayOfWeek TEXT NOT NULL, startTime TEXT NOT NULL, FOREIGN KEY (doctorId) REFERENCES Doctor(doctorId), UNIQUE (doctorId, dayOfWeek, startTime))""";
+            dayOfWeek TEXT NOT NULL, startTime TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0, 1)), FOREIGN KEY (doctorId) REFERENCES Doctor(doctorId), UNIQUE (doctorId, dayOfWeek, startTime))""";
 
         // appointment table 
         String createAppointmentTable = """
@@ -64,7 +65,20 @@ public class DatabaseManager {
         try (Connection connection = getConnection(); Statement statement = connection.createStatement()) {
             statement.execute(createPatientTable); // create patient database table 
             statement.execute(createDoctorTable); // create doctor database table 
-            statement.execute(createTimeSlotTable); // create time slot table 
+            statement.execute(createTimeSlotTable); // create time slot table
+            boolean hasActiveColumn = false; // check if existing TimeSlot table contains the active column
+            try(ResultSet result = statement.executeQuery("PRAGMA table_info(TimeSlot)")) {
+                while(result.next()) {
+                    if("active".equals(result.getString("name"))) {
+                        hasActiveColumn = true;
+                        break;
+                    }
+                }
+            } 
+
+            if (!hasActiveColumn) { // add active column to existing databases if it doesn't exist 
+                statement.execute("ALTER TABLE TimeSlot ADD COLUMN active INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0, 1))");
+            }
             statement.execute(createAppointmentTable); // create appoinment table 
             statement.execute(preventDoubleBooking); // create the table to handle double bookings 
         } catch (SQLException e) { // catch any exceptions, failures 

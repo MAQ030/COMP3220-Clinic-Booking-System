@@ -9,7 +9,6 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.util.List;
@@ -25,23 +24,22 @@ public class SQLiteTimeSlotRepository implements TimeSlotRepository { // impleme
 
     @Override  // override of save method in repository interface to save a timeslot 
     public TimeSlot save(TimeSlot timeSlot) {
-        String sql = "INSERT INTO TimeSlot (doctorId, dayOfWeek, startTime) VALUES (?, ?, ?)";
+        String sql = "INSERT INTO TimeSlot (doctorId, dayOfWeek, startTime, active) VALUES (?, ?, ?, 1) ON CONFLICT (doctorId, dayOfWeek, startTime) DO UPDATE SET active = 1 WHERE TimeSlot.active = 0 RETURNING slotId";
 
-        try (Connection connection = databaseManager.getConnection(); PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+        try (Connection connection = databaseManager.getConnection(); PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setInt(1, timeSlot.getDoctor().getDoctorId());
             statement.setString(2, timeSlot.getDayOfWeek().name());           // assign values to sql parameters
             statement.setString(3, timeSlot.getStartTime().toString());
 
-            statement.executeUpdate();
 
-            try (ResultSet result = statement.getGeneratedKeys()) { // retrieve auto generated slot ID
+            try (ResultSet result = statement.executeQuery()) { // retrieve auto generated slot ID
                 if(result.next()) {
                     int slotId = result.getInt(1);
-                    return new TimeSlot(slotId, timeSlot.getDoctor(), timeSlot.getDayOfWeek(), timeSlot.getStartTime());
+                    return new TimeSlot(slotId, timeSlot.getDoctor(), timeSlot.getDayOfWeek(), timeSlot.getStartTime(), true);
                 }
             }
 
-            throw new IllegalStateException("Unable to generate a Time Slot ID.");
+            throw new IllegalStateException("Time slot already exists.");
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to save time slot.", e);
         }
@@ -49,7 +47,7 @@ public class SQLiteTimeSlotRepository implements TimeSlotRepository { // impleme
 
     @Override // override method from repository interface that finds a time slot by its unique slot ID
     public TimeSlot findById(int slotId) {
-        String sql = "SELECT TimeSlot.slotId, TimeSlot.dayOfWeek, TimeSlot.startTime, Doctor.doctorId, Doctor.name, Doctor.specialty FROM TimeSlot JOIN Doctor ON TimeSlot.doctorId = Doctor.doctorId WHERE TimeSlot.slotId = ?";
+        String sql = "SELECT TimeSlot.slotId, TimeSlot.dayOfWeek, TimeSlot.startTime, TimeSlot.active, Doctor.doctorId, Doctor.name, Doctor.specialty FROM TimeSlot JOIN Doctor ON TimeSlot.doctorId = Doctor.doctorId WHERE TimeSlot.slotId = ?";
 
         try (Connection connection = databaseManager.getConnection(); PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setInt(1, slotId);
@@ -59,7 +57,7 @@ public class SQLiteTimeSlotRepository implements TimeSlotRepository { // impleme
                     // reconstruct associated doctor object 
                     Doctor doctor = new Doctor(result.getInt("doctorId"), result.getString("name"), result.getString("specialty"));
                     // reconstruct and return TimeSlot object 
-                    return new TimeSlot(result.getInt("slotId"), doctor, DayOfWeek.valueOf(result.getString("dayOfWeek")), LocalTime.parse(result.getString("startTime")));
+                    return new TimeSlot(result.getInt("slotId"), doctor, DayOfWeek.valueOf(result.getString("dayOfWeek")), LocalTime.parse(result.getString("startTime")), result.getBoolean("active"));
                 }
             }
 
@@ -71,7 +69,7 @@ public class SQLiteTimeSlotRepository implements TimeSlotRepository { // impleme
 
     @Override // override of TimeSlot list from interface to find all time slots associated with a specific doctor 
     public List<TimeSlot> findByDoctor(int doctorId) {
-        String sql = "SELECT TimeSlot.slotId, TimeSlot.dayOfWeek, TimeSlot.startTime, Doctor.doctorId, Doctor.name, Doctor.specialty FROM TimeSlot JOIN Doctor ON TimeSlot.doctorId = Doctor.doctorId WHERE Doctor.doctorId = ?";
+        String sql = "SELECT TimeSlot.slotId, TimeSlot.dayOfWeek, TimeSlot.startTime, Doctor.doctorId, Doctor.name, Doctor.specialty FROM TimeSlot JOIN Doctor ON TimeSlot.doctorId = Doctor.doctorId WHERE Doctor.doctorId = ? AND TimeSlot.active = 1";
         List<TimeSlot> timeSlots = new ArrayList<>();
 
         try (Connection connection = databaseManager.getConnection(); PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -93,15 +91,15 @@ public class SQLiteTimeSlotRepository implements TimeSlotRepository { // impleme
         }
     }
 
-    @Override  // override method from repository interface that deletes a time slot using its ID
+    @Override  // override method from repository interface that deactivates a time slot using its ID
     public void delete(int slotId) {
-        String sql = "DELETE FROM TimeSlot WHERE slotId = ?";
+        String sql = "UPDATE TimeSlot SET active = 0 WHERE slotId = ? AND active = 1 AND NOT EXISTS (SELECT 1 FROM Appointment WHERE Appointment.slotId = TimeSlot.slotId AND Appointment.status = 'Booked' AND datetime(Appointment.date || ' ' || TimeSlot.startTime) >= datetime('now', 'localtime'))";
         try (Connection connection = databaseManager.getConnection(); PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setInt(1, slotId); // assign slot ID to the sql parameter 
-            int rowsDeleted = statement.executeUpdate(); // execute the delete statement 
+            int rowsUpdated = statement.executeUpdate(); // execute the delete statement 
             
-            if (rowsDeleted == 0) { // ensure that a time slot was deleted 
-                throw new IllegalStateException("Time slot not found.");
+            if (rowsUpdated == 0) { // ensure that a time slot was deleted 
+                throw new IllegalStateException("Time slot does not exist, is already inactive, or has upcoming appointments.");
             }
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to delete time slot.", e);

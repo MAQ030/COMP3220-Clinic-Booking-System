@@ -9,13 +9,19 @@ public class TimeSlot {
     private Doctor doctor;
     private DayOfWeek dayOfWeek;
     private LocalTime startTime;
+    private boolean active;
 
     // constructor 
     public TimeSlot(int slotId, Doctor doctor, DayOfWeek dayOfWeek, LocalTime startTime) {
+        this(slotId, doctor, dayOfWeek, startTime, true);
+    }
+
+    public TimeSlot(int slotId, Doctor doctor, DayOfWeek dayOfWeek, LocalTime startTime, boolean active) {
         this.slotId = slotId;
         this.doctor = doctor;
         this.dayOfWeek = dayOfWeek;
         this.startTime = startTime;
+        this.active = active;
     }
 
     // getter methods 
@@ -33,6 +39,10 @@ public class TimeSlot {
 
     public LocalTime getStartTime() {
         return startTime;
+    }
+
+    public boolean isActive() { // returns whether time slot is active 
+        return active;
     }
 
     // to calculate the end time of a certain 30-minute time slot 
