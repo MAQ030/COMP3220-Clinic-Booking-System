@@ -51,8 +51,20 @@ public class PatientView {
 
         Button viewProfileButton = new Button("View Profile");
         Button updateProfileButton = new Button("Update Profile");
+        Button registerButton = new Button("Register Patient");
 
         Label profileDisplay = new Label();
+
+        registerButton.setOnAction(event -> { // new button to allow patients to register themselves 
+            try {
+                Patient patient = patientService.registerPatient(nameField.getText(), phoneField.getText());
+
+                patientIdField.setText(String.valueOf(patient.getPatientId()));
+                profileDisplay.setText("Registration successful. Patient ID: " + patient.getPatientId());
+            } catch (RuntimeException e) {
+                profileDisplay.setText("Could not register patient: " + e.getMessage());
+            }
+        });
 
         viewProfileButton.setOnAction(event -> {
 
@@ -72,7 +84,7 @@ public class PatientView {
                 profileDisplay.setText("Patient information loaded.");
 
             } catch (RuntimeException e) {
-                profileDisplay.setText("Could not load patient.");
+                profileDisplay.setText("Could not load patient: " + e.getMessage());
             }
         });
 
@@ -87,7 +99,7 @@ public class PatientView {
                 profileDisplay.setText("Profile updated.");
 
             } catch (RuntimeException e) {
-                profileDisplay.setText("Could not update profile.");
+                profileDisplay.setText("Could not update profile: " + e.getMessage());
             }
         });
 
@@ -170,8 +182,23 @@ public class PatientView {
 
             try {
                 int patientId = Integer.parseInt(patientIdField.getText());
+                int doctorId = Integer.parseInt(doctorIdField.getText());
                 int slotId = Integer.parseInt(slotIdField.getText());
                 LocalDate date = LocalDate.parse(dateField.getText());
+
+                boolean validSlot = false; // verify that the selected time slot belongs to selected doctor
+
+                for(TimeSlot slot: doctorService.getDoctorTimeSlots(doctorId)) {
+                    if(slot.getSlotId() == slotId) {
+                        validSlot = true;
+                        break;
+                    }
+                }
+
+                if (!validSlot) {
+                    appointmentDisplay.setText("Time slot does not belong to the selected doctor's active availability.");
+                    return;
+                }
 
                 Appointment appointment =
                         appointmentService.bookAppointment(
@@ -204,6 +231,7 @@ public class PatientView {
                 for (Appointment appointment : appointments) {
                     result = result
                             + "ID: " + appointment.getAppointmentId()
+                            + " | " + appointment.getTimeSlot().getDoctor().getName()    // MODIFIED to display doctor names in appt history 
                             + " | " + appointment.getDate()
                             + " | " + appointment.getTimeSlot().getStartTime()
                             + " | " + appointment.getStatus() + "\n";
@@ -253,7 +281,7 @@ public class PatientView {
                 appointmentDisplay.setText("Appointment cancelled.");
 
             } catch (RuntimeException e) {
-                appointmentDisplay.setText("Could not cancel appointment.");
+                appointmentDisplay.setText("Could not cancel appointment: " + e.getMessage());
             }
         });
 
@@ -267,6 +295,7 @@ public class PatientView {
                 nameField,
                 new Label("Phone"),
                 phoneField,
+                registerButton,
                 updateProfileButton,
                 profileDisplay,
 
