@@ -72,28 +72,42 @@ public class DoctorView {
 
                 String result = "Doctor: " + doctor.getName() + "\n\n";
 
-                if (appointments.isEmpty()) {
-                    result = result + "No appointments found.";
-                }
+                boolean hasAppointments = false;
 
                 for (Appointment appointment : appointments) {
+
+                    if ("Cancelled".equals(appointment.getStatus())) {
+                        continue;
+                    }
+
+                    hasAppointments = true; // indicate that a scheduled appointment exists 
 
                     result = result
                             + "Appointment ID: "
                             + appointment.getAppointmentId()
+                            + "\nPatient ID: "
+                            + appointment.getPatient().getPatientId() // patient ID ADDED
                             + "\nPatient: "
                             + appointment.getPatient().getName()
+                            + "\nPhone: "
+                            + appointment.getPatient().getPhone() // patient phone number ADDED
                             + "\nDate: " + appointment.getDate()
                             + "\nTime: "
                             + appointment.getTimeSlot().getStartTime()
+                            + " - "
+                            + appointment.getTimeSlot().getEndTime() // appointment end time ADDED 
                             + "\nStatus: " + appointment.getStatus()
                             + "\n\n";
+                }
+
+                if(!hasAppointments) {
+                    result = result + "No scheduled appointments found.";
                 }
 
                 scheduleDisplay.setText(result);
 
             } catch (RuntimeException e) {
-                scheduleDisplay.setText("Could not retrieve schedule.");
+                scheduleDisplay.setText("Could not retrieve schedule." + e.getMessage());
             }
         });
 
