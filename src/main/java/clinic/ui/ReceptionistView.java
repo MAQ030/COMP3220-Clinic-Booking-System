@@ -415,12 +415,28 @@ public class ReceptionistView {
         VBox footerSection = new VBox(footer);
         footerSection.setAlignment(Pos.CENTER);
 
+        Button patientNavButton = new Button("Register Patient");
+        Button doctorNavButton = new Button("Register Doctor");
+        Button availabilityNavButton = new Button("Availability");
+        Button appointmentNavButton = new Button("Appointments");
+
+        for (Button button: new Button[] {patientNavButton, doctorNavButton, availabilityNavButton, appointmentNavButton}) {
+            button.setFont(Font.font("Arial", FontWeight.BOLD, 13));
+            button.setPrefHeight(35);
+            button.setMaxWidth(Double.MAX_VALUE);
+            HBox.setHgrow(button, Priority.ALWAYS);
+        }
+
+        HBox navigationBar = new HBox(10, patientNavButton, doctorNavButton, availabilityNavButton, appointmentNavButton);
+        navigationBar.setAlignment(Pos.CENTER);
+
         // Main window layout
 
         VBox layout = new VBox(
                 20,
                 title,
                 subtitle,
+                navigationBar,
                 patientSection,
                 doctorSection,
                 availabilitySection,
@@ -435,6 +451,11 @@ public class ReceptionistView {
         scrollPane.setFitToWidth(true);
         scrollPane.setFitToHeight(false);
 
+        patientNavButton.setOnAction(event -> scrollToSection(scrollPane, layout, patientSection));
+        doctorNavButton.setOnAction(event -> scrollToSection(scrollPane, layout, doctorSection));
+        availabilityNavButton.setOnAction(event -> scrollToSection(scrollPane, layout, availabilitySection));
+        appointmentNavButton.setOnAction(event -> scrollToSection(scrollPane, layout, appointmentSection));
+
         Scene scene = new Scene(scrollPane, 700, 700);
 
         stage.setTitle("Receptionist");
@@ -442,5 +463,16 @@ public class ReceptionistView {
         stage.setMinHeight(480);
         stage.setScene(scene);
         stage.show();
+    }
+
+    private void scrollToSection(ScrollPane scrollPane, VBox layout, VBox section) {
+        double contentHeight = layout.getBoundsInLocal().getHeight();
+        double viewportHeight = scrollPane.getViewportBounds().getHeight();
+        double scrollableHeight = contentHeight - viewportHeight;
+
+        if (scrollableHeight > 0) {
+            double position = section.getBoundsInParent().getMinY();
+            scrollPane.setVvalue(Math.max(0, Math.min(1, position / scrollableHeight)));
+        }
     }
 }

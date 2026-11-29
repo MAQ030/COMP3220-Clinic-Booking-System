@@ -542,10 +542,26 @@ public class PatientView {
 
         // Main window layout
 
+        Button profileNavButton = new Button("Patient Profile");
+        Button doctorsNavButton = new Button("Find Doctors");
+        Button bookingNavButton = new Button("Book Appointment");
+        Button appointmentsNavButton = new Button("My Appointments");
+
+        for (Button button : new Button[] {profileNavButton, doctorsNavButton, bookingNavButton, appointmentsNavButton}) {
+            button.setFont(Font.font("Arial", FontWeight.BOLD, 13));
+            button.setPrefHeight(35);
+            button.setMaxWidth(Double.MAX_VALUE);
+            HBox.setHgrow(button, Priority.ALWAYS);
+        }
+
+        HBox navigationBar = new HBox(10, profileNavButton, doctorsNavButton, bookingNavButton, appointmentsNavButton);
+        navigationBar.setAlignment(Pos.CENTER);
+
         VBox layout = new VBox(
                 20,
                 title,
                 subtitle,
+                navigationBar,
                 profileSection,
                 doctorsSection,
                 bookingSection,
@@ -561,6 +577,12 @@ public class PatientView {
         scrollPane.setFitToHeight(false);
         scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.ALWAYS);
 
+        // scroll to selected section
+        profileNavButton.setOnAction(event -> scrollToSection(scrollPane, layout, profileSection));
+        doctorsNavButton.setOnAction(event -> scrollToSection(scrollPane, layout, doctorsSection));
+        bookingNavButton.setOnAction(event -> scrollToSection(scrollPane, layout, bookingSection));
+        appointmentsNavButton.setOnAction(event -> scrollToSection(scrollPane, layout, appointmentsSection));
+
         Scene scene = new Scene(scrollPane, 700, 700);
 
         stage.setTitle("Patient");
@@ -569,4 +591,16 @@ public class PatientView {
         stage.setScene(scene);
         stage.show();
     }
+
+    private void scrollToSection(ScrollPane scrollPane, VBox layout, VBox section) {
+        double contentHeight = layout.getBoundsInLocal().getHeight();
+        double viewportHeight = scrollPane.getViewportBounds().getHeight();
+        double scrollableHeight = contentHeight - viewportHeight;
+
+        if (scrollableHeight > 0) {
+            double position = section.getBoundsInParent().getMinY();
+            scrollPane.setVvalue(Math.max(0, Math.min(1, position / scrollableHeight)));
+        }
+    }
+
 }
