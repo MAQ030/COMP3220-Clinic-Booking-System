@@ -1,3 +1,5 @@
+// This code was developed with assistance from AI.
+// Review, test, and understand the code before submission.
 
 package clinic.ui;
 
@@ -13,16 +15,21 @@ import clinic.service.PatientService;
 import clinic.service.DoctorService;
 import clinic.service.AppointmentService;
 
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.Separator;
 import javafx.scene.layout.VBox;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
 import javafx.stage.Stage;
-
-// This code was developed with assistance from AI.
-// Review, test, and understand the code before submission.
 
 public class PatientView {
 
@@ -43,11 +50,28 @@ public class PatientView {
 
         Stage stage = new Stage();
 
+        // Page heading
+
+        Label title = new Label("Patient Dashboard");
+        title.setFont(Font.font("Arial", FontWeight.BOLD, 24));
+        title.setTextFill(Color.web("#174B63"));
+
+        Label subtitle = new Label(
+                "Manage your profile, find doctors and book appointments.");
+        subtitle.setFont(Font.font("Arial", 14));
+        subtitle.setTextFill(Color.DIMGRAY);
+        subtitle.setWrapText(true);
+
         // Patient profile
 
         TextField patientIdField = new TextField();
+        patientIdField.setPromptText("Enter patient ID");
+
         TextField nameField = new TextField();
+        nameField.setPromptText("Enter full name");
+
         TextField phoneField = new TextField();
+        phoneField.setPromptText("Enter phone number");
 
         Button viewProfileButton = new Button("View Profile");
         Button updateProfileButton = new Button("Update Profile");
@@ -55,21 +79,30 @@ public class PatientView {
 
         Label profileDisplay = new Label();
 
-        registerButton.setOnAction(event -> { // new button to allow patients to register themselves 
-            try {
-                Patient patient = patientService.registerPatient(nameField.getText(), phoneField.getText());
+        registerButton.setOnAction(event -> {
 
-                patientIdField.setText(String.valueOf(patient.getPatientId()));
-                profileDisplay.setText("Registration successful. Patient ID: " + patient.getPatientId());
+            try {
+                Patient patient = patientService.registerPatient(
+                        nameField.getText(), phoneField.getText());
+
+                patientIdField.setText(
+                        String.valueOf(patient.getPatientId()));
+
+                profileDisplay.setText(
+                        "Registration successful. Patient ID: "
+                        + patient.getPatientId());
+
             } catch (RuntimeException e) {
-                profileDisplay.setText("Could not register patient: " + e.getMessage());
+                profileDisplay.setText(
+                        "Could not register patient: " + e.getMessage());
             }
         });
 
         viewProfileButton.setOnAction(event -> {
 
             try {
-                int patientId = Integer.parseInt(patientIdField.getText());
+                int patientId =
+                        Integer.parseInt(patientIdField.getText());
 
                 Patient patient = patientService.getPatient(patientId);
 
@@ -84,14 +117,16 @@ public class PatientView {
                 profileDisplay.setText("Patient information loaded.");
 
             } catch (RuntimeException e) {
-                profileDisplay.setText("Could not load patient: " + e.getMessage());
+                profileDisplay.setText(
+                        "Could not load patient: " + e.getMessage());
             }
         });
 
         updateProfileButton.setOnAction(event -> {
 
             try {
-                int patientId = Integer.parseInt(patientIdField.getText());
+                int patientId =
+                        Integer.parseInt(patientIdField.getText());
 
                 patientService.updatePatient(patientId,
                         nameField.getText(), phoneField.getText());
@@ -99,21 +134,25 @@ public class PatientView {
                 profileDisplay.setText("Profile updated.");
 
             } catch (RuntimeException e) {
-                profileDisplay.setText("Could not update profile: " + e.getMessage());
+                profileDisplay.setText(
+                        "Could not update profile: " + e.getMessage());
             }
         });
 
         // Find doctors
 
         TextField specialtyField = new TextField();
+        specialtyField.setPromptText("Enter medical specialty");
+
         Button searchButton = new Button("Find Doctors");
         Label doctorDisplay = new Label();
 
         searchButton.setOnAction(event -> {
 
             try {
-                List<Doctor> doctors = doctorService.findDoctorsBySpecialty(
-                        specialtyField.getText().trim());
+                List<Doctor> doctors =
+                        doctorService.findDoctorsBySpecialty(
+                                specialtyField.getText().trim());
 
                 String result = "";
 
@@ -138,8 +177,13 @@ public class PatientView {
         // Available time slots
 
         TextField doctorIdField = new TextField();
+        doctorIdField.setPromptText("Enter doctor ID");
+
         TextField dateField = new TextField();
+        dateField.setPromptText("YYYY-MM-DD");
+
         TextField slotIdField = new TextField();
+        slotIdField.setPromptText("Enter available slot ID");
 
         Button availableButton = new Button("View Available Slots");
         Label slotDisplay = new Label();
@@ -147,11 +191,15 @@ public class PatientView {
         availableButton.setOnAction(event -> {
 
             try {
-                int doctorId = Integer.parseInt(doctorIdField.getText());
-                LocalDate date = LocalDate.parse(dateField.getText());
+                int doctorId =
+                        Integer.parseInt(doctorIdField.getText());
+
+                LocalDate date =
+                        LocalDate.parse(dateField.getText());
 
                 List<TimeSlot> slots =
-                        appointmentService.getAvailableSlots(doctorId, date);
+                        appointmentService.getAvailableSlots(
+                                doctorId, date);
 
                 String result = "";
 
@@ -169,34 +217,49 @@ public class PatientView {
                 slotDisplay.setText(result);
 
             } catch (RuntimeException e) {
-                slotDisplay.setText("Could not retrieve available slots.");
+                slotDisplay.setText(
+                        "Could not retrieve available slots.");
             }
         });
 
         // Book appointments
 
         Button bookButton = new Button("Book Appointment");
+
+        Label bookingDisplay = new Label();
         Label appointmentDisplay = new Label();
 
         bookButton.setOnAction(event -> {
 
             try {
-                int patientId = Integer.parseInt(patientIdField.getText());
-                int doctorId = Integer.parseInt(doctorIdField.getText());
-                int slotId = Integer.parseInt(slotIdField.getText());
-                LocalDate date = LocalDate.parse(dateField.getText());
+                int patientId =
+                        Integer.parseInt(patientIdField.getText());
 
-                boolean validSlot = false; // verify that the selected time slot belongs to selected doctor
+                int doctorId =
+                        Integer.parseInt(doctorIdField.getText());
 
-                for(TimeSlot slot: doctorService.getDoctorTimeSlots(doctorId)) {
-                    if(slot.getSlotId() == slotId) {
+                int slotId =
+                        Integer.parseInt(slotIdField.getText());
+
+                LocalDate date =
+                        LocalDate.parse(dateField.getText());
+
+                // Verify that the selected slot belongs to the doctor
+                boolean validSlot = false;
+
+                for (TimeSlot slot :
+                        doctorService.getDoctorTimeSlots(doctorId)) {
+
+                    if (slot.getSlotId() == slotId) {
                         validSlot = true;
                         break;
                     }
                 }
 
                 if (!validSlot) {
-                    appointmentDisplay.setText("Time slot does not belong to the selected doctor's active availability.");
+                    bookingDisplay.setText(
+                            "Time slot does not belong to the selected "
+                            + "doctor's active availability.");
                     return;
                 }
 
@@ -204,12 +267,12 @@ public class PatientView {
                         appointmentService.bookAppointment(
                                 patientId, slotId, date);
 
-                appointmentDisplay.setText(
+                bookingDisplay.setText(
                         "Appointment booked. ID: "
                         + appointment.getAppointmentId());
 
             } catch (RuntimeException e) {
-                appointmentDisplay.setText(
+                bookingDisplay.setText(
                         "Could not book appointment: " + e.getMessage());
             }
         });
@@ -221,19 +284,23 @@ public class PatientView {
         viewButton.setOnAction(event -> {
 
             try {
-                int patientId = Integer.parseInt(patientIdField.getText());
+                int patientId =
+                        Integer.parseInt(patientIdField.getText());
 
                 List<Appointment> appointments =
-                        appointmentService.getPatientAppointment(patientId);
+                        appointmentService.getPatientAppointment(
+                                patientId);
 
                 String result = "";
 
                 for (Appointment appointment : appointments) {
                     result = result
                             + "ID: " + appointment.getAppointmentId()
-                            + " | " + appointment.getTimeSlot().getDoctor().getName()    // MODIFIED to display doctor names in appt history 
+                            + " | "
+                            + appointment.getTimeSlot().getDoctor().getName()
                             + " | " + appointment.getDate()
-                            + " | " + appointment.getTimeSlot().getStartTime()
+                            + " | "
+                            + appointment.getTimeSlot().getStartTime()
                             + " | " + appointment.getStatus() + "\n";
                 }
 
@@ -244,28 +311,35 @@ public class PatientView {
                 appointmentDisplay.setText(result);
 
             } catch (RuntimeException e) {
-                appointmentDisplay.setText("Could not retrieve appointments.");
+                appointmentDisplay.setText(
+                        "Could not retrieve appointments.");
             }
         });
 
         // Cancel appointments
 
         TextField appointmentIdField = new TextField();
+        appointmentIdField.setPromptText("Enter appointment ID");
+
         Button cancelButton = new Button("Cancel Appointment");
 
         cancelButton.setOnAction(event -> {
 
             try {
-                int patientId = Integer.parseInt(patientIdField.getText());
+                int patientId =
+                        Integer.parseInt(patientIdField.getText());
+
                 int appointmentId =
                         Integer.parseInt(appointmentIdField.getText());
 
                 List<Appointment> appointments =
-                        appointmentService.getPatientAppointment(patientId);
+                        appointmentService.getPatientAppointment(
+                                patientId);
 
                 boolean found = false;
 
                 for (Appointment appointment : appointments) {
+
                     if (appointment.getAppointmentId() == appointmentId) {
                         found = true;
                     }
@@ -281,55 +355,205 @@ public class PatientView {
                 appointmentDisplay.setText("Appointment cancelled.");
 
             } catch (RuntimeException e) {
-                appointmentDisplay.setText("Could not cancel appointment: " + e.getMessage());
+                appointmentDisplay.setText(
+                        "Could not cancel appointment: " + e.getMessage());
             }
         });
 
-        VBox layout = new VBox(
-                10,
-                new Label("Patient Profile"),
-                new Label("Patient ID"),
-                patientIdField,
-                viewProfileButton,
-                new Label("Name"),
-                nameField,
-                new Label("Phone"),
-                phoneField,
-                registerButton,
-                updateProfileButton,
-                profileDisplay,
+        // Consistent input field styling
 
-                new Label("Find Doctors"),
+        for (TextField field : new TextField[] {
+                patientIdField, nameField, phoneField,
+                specialtyField, doctorIdField, dateField,
+                slotIdField, appointmentIdField}) {
+
+            field.setPrefHeight(35);
+            field.setFont(Font.font("Arial", 14));
+        }
+
+        // Consistent button styling
+
+        for (Button button : new Button[] {
+                viewProfileButton, updateProfileButton,
+                registerButton, searchButton, availableButton,
+                bookButton, viewButton, cancelButton}) {
+
+            button.setFont(Font.font("Arial", FontWeight.BOLD, 15));
+            button.setPrefHeight(40);
+            button.setMaxWidth(Double.MAX_VALUE);
+        }
+
+        // Display message styling
+
+        for (Label label : new Label[] {
+                profileDisplay, doctorDisplay, slotDisplay,
+                bookingDisplay, appointmentDisplay}) {
+
+            label.setFont(Font.font("Arial", 14));
+            label.setWrapText(true);
+        }
+
+        // Section headings
+
+        Label profileHeading = new Label("Patient Profile");
+        Label doctorsHeading = new Label("Find Doctors");
+        Label bookingHeading = new Label("Appointment Booking");
+        Label appointmentsHeading = new Label("My Appointments");
+
+        for (Label heading : new Label[] {
+                profileHeading, doctorsHeading,
+                bookingHeading, appointmentsHeading}) {
+
+            heading.setFont(Font.font("Arial", FontWeight.BOLD, 18));
+            heading.setTextFill(Color.web("#174B63"));
+        }
+
+        // Patient profile layout
+
+        HBox patientIdSection = new HBox(
+                15, patientIdField, viewProfileButton);
+
+        patientIdSection.setAlignment(Pos.CENTER_LEFT);
+        HBox.setHgrow(patientIdField, Priority.ALWAYS);
+
+        VBox nameSection = new VBox(
+                5, new Label("Full Name"), nameField);
+
+        VBox phoneSection = new VBox(
+                5, new Label("Phone Number"), phoneField);
+
+        HBox profileFields = new HBox(
+                15, nameSection, phoneSection);
+
+        HBox.setHgrow(nameSection, Priority.ALWAYS);
+        HBox.setHgrow(phoneSection, Priority.ALWAYS);
+
+        HBox profileButtons = new HBox(
+                15, registerButton, updateProfileButton);
+
+        HBox.setHgrow(registerButton, Priority.ALWAYS);
+        HBox.setHgrow(updateProfileButton, Priority.ALWAYS);
+
+        Label profileHelp = new Label(
+                "New patient? Enter your name and phone number to register.");
+        profileHelp.setFont(Font.font("Arial", 12));
+        profileHelp.setTextFill(Color.DIMGRAY);
+        profileHelp.setWrapText(true);
+
+        VBox profileSection = new VBox(
+                12,
+                profileHeading,
+                new Label("Patient ID"),
+                patientIdSection,
+                new Separator(),
+                profileHelp,
+                profileFields,
+                profileButtons,
+                profileDisplay
+        );
+
+        // Find doctors layout
+
+        VBox doctorsSection = new VBox(
+                12,
+                doctorsHeading,
                 new Label("Specialty"),
                 specialtyField,
                 searchButton,
-                doctorDisplay,
+                doctorDisplay
+        );
 
-                new Label("Appointment Booking"),
-                new Label("Doctor ID"),
-                doctorIdField,
-                new Label("Date (YYYY-MM-DD)"),
-                dateField,
+        // Appointment booking layout
+
+        VBox doctorIdSection = new VBox(
+                5, new Label("Doctor ID"), doctorIdField);
+
+        VBox dateSection = new VBox(
+                5, new Label("Appointment Date"), dateField);
+
+        HBox bookingFields = new HBox(
+                15, doctorIdSection, dateSection);
+
+        HBox.setHgrow(doctorIdSection, Priority.ALWAYS);
+        HBox.setHgrow(dateSection, Priority.ALWAYS);
+
+        VBox bookingSection = new VBox(
+                12,
+                bookingHeading,
+                bookingFields,
                 availableButton,
                 slotDisplay,
+                new Separator(),
                 new Label("Slot ID"),
                 slotIdField,
                 bookButton,
+                bookingDisplay
+        );
 
-                new Label("My Appointments"),
+        // My appointments layout
+
+        VBox appointmentsSection = new VBox(
+                12,
+                appointmentsHeading,
                 viewButton,
+                new Separator(),
                 new Label("Appointment ID"),
                 appointmentIdField,
                 cancelButton,
                 appointmentDisplay
         );
 
+        // Apply consistent panel styling
+
+        for (VBox section : new VBox[] {
+                profileSection, doctorsSection,
+                bookingSection, appointmentsSection}) {
+
+            section.setPadding(new Insets(20));
+
+            section.setStyle(
+                    "-fx-background-color: white;"
+                    + "-fx-background-radius: 8;"
+                    + "-fx-border-color: #D5E1E8;"
+                    + "-fx-border-radius: 8;"
+            );
+        }
+
+        // Footer
+
+        Label footer = new Label(
+                "COMP-3220 | Clinic Management System");
+
+        footer.setFont(Font.font("Arial", 11));
+        footer.setTextFill(Color.GRAY);
+
+        VBox footerSection = new VBox(footer);
+        footerSection.setAlignment(Pos.CENTER);
+
+        // Main window layout
+
+        VBox layout = new VBox(
+                20,
+                title,
+                subtitle,
+                profileSection,
+                doctorsSection,
+                bookingSection,
+                appointmentsSection,
+                footerSection
+        );
+
+        layout.setPadding(new Insets(30));
+        layout.setStyle("-fx-background-color: #F0F5F9;");
+
         ScrollPane scrollPane = new ScrollPane(layout);
         scrollPane.setFitToWidth(true);
 
-        Scene scene = new Scene(scrollPane, 500, 600);
+        Scene scene = new Scene(scrollPane, 700, 700);
 
         stage.setTitle("Patient");
+        stage.setMinWidth(600);
+        stage.setMinHeight(480);
         stage.setScene(scene);
         stage.show();
     }
