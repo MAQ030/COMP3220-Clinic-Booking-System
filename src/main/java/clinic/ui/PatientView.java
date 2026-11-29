@@ -30,6 +30,7 @@ import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.stage.Stage;
+import javafx.scene.control.TextArea;
 
 public class PatientView {
 
@@ -145,7 +146,7 @@ public class PatientView {
         specialtyField.setPromptText("Enter medical specialty");
 
         Button searchButton = new Button("Find Doctors");
-        Label doctorDisplay = new Label();
+        TextArea doctorDisplay = new TextArea();
 
         searchButton.setOnAction(event -> {
 
@@ -186,7 +187,7 @@ public class PatientView {
         slotIdField.setPromptText("Enter available slot ID");
 
         Button availableButton = new Button("View Available Slots");
-        Label slotDisplay = new Label();
+        TextArea slotDisplay = new TextArea();
 
         availableButton.setOnAction(event -> {
 
@@ -227,7 +228,7 @@ public class PatientView {
         Button bookButton = new Button("Book Appointment");
 
         Label bookingDisplay = new Label();
-        Label appointmentDisplay = new Label();
+        TextArea appointmentDisplay = new TextArea();
 
         bookButton.setOnAction(event -> {
 
@@ -386,12 +387,21 @@ public class PatientView {
         // Display message styling
 
         for (Label label : new Label[] {
-                profileDisplay, doctorDisplay, slotDisplay,
-                bookingDisplay, appointmentDisplay}) {
+                profileDisplay,
+                bookingDisplay}) {
 
             label.setFont(Font.font("Arial", 14));
             label.setWrapText(true);
+            label.setMinHeight(Label.USE_PREF_SIZE);
+            label.setMaxHeight(Double.MAX_VALUE);
         }
+
+        for(TextArea area : new TextArea[] {doctorDisplay, slotDisplay, appointmentDisplay}) {
+        area.setEditable(false);
+        area.setWrapText(true);
+        area.setPrefRowCount(6);
+        area.setFont(Font.font("Arial", 14)); 
+    }
 
         // Section headings
 
@@ -548,6 +558,8 @@ public class PatientView {
 
         ScrollPane scrollPane = new ScrollPane(layout);
         scrollPane.setFitToWidth(true);
+        scrollPane.setFitToHeight(false);
+        scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.ALWAYS);
 
         Scene scene = new Scene(scrollPane, 700, 700);
 

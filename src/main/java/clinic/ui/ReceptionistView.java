@@ -29,6 +29,7 @@ import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.stage.Stage;
+import javafx.scene.control.TextArea;
 
 public class ReceptionistView {
 
@@ -147,7 +148,11 @@ public class ReceptionistView {
         Button viewSlotsButton = new Button("View Time Slots");
         Button removeSlotButton = new Button("Remove Time Slot");
 
-        Label slotDisplay = new Label();
+        TextArea slotDisplay = new TextArea();
+        slotDisplay.setEditable(false);
+        slotDisplay.setWrapText(true);
+        slotDisplay.setPrefRowCount(8);
+        slotDisplay.setFont(Font.font("Arial", 14));
 
         addSlotButton.setOnAction(event -> {
 
@@ -271,10 +276,12 @@ public class ReceptionistView {
 
         for (Label label : new Label[] {
                 patientDisplay, doctorDisplay,
-                slotDisplay, appointmentDisplay}) {
+                appointmentDisplay}) {
 
             label.setFont(Font.font("Arial", 14));
             label.setWrapText(true);
+            label.setMinHeight(Label.USE_PREF_SIZE);
+            label.setMaxHeight(Double.MAX_VALUE);
         }
 
         // Section headings
@@ -426,7 +433,7 @@ public class ReceptionistView {
 
         ScrollPane scrollPane = new ScrollPane(layout);
         scrollPane.setFitToWidth(true);
-        scrollPane.setFitToHeight(true);
+        scrollPane.setFitToHeight(false);
 
         Scene scene = new Scene(scrollPane, 700, 700);
 

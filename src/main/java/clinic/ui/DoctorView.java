@@ -25,6 +25,7 @@ import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.stage.Stage;
+import javafx.scene.control.TextArea;
 
 public class DoctorView {
 
@@ -74,10 +75,12 @@ public class DoctorView {
         scheduleButton.setPrefHeight(40);
         scheduleButton.setMaxWidth(Double.MAX_VALUE);
 
-        Label scheduleDisplay = new Label(
+        TextArea scheduleDisplay = new TextArea(
                 "Enter your doctor ID and date range to view appointments.");
         scheduleDisplay.setFont(Font.font("Arial", 14));
         scheduleDisplay.setWrapText(true);
+        scheduleDisplay.setEditable(false);
+        scheduleDisplay.setPrefRowCount(12);
 
         // Retrieve the doctor's schedule
         scheduleButton.setOnAction(event -> {
@@ -223,6 +226,8 @@ public class DoctorView {
 
         ScrollPane scrollPane = new ScrollPane(layout);
         scrollPane.setFitToWidth(true);
+        scrollPane.setFitToHeight(false);
+        scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.ALWAYS);
 
         Scene scene = new Scene(scrollPane, 600, 650);
 
